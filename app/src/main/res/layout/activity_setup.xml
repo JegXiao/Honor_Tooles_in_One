@@ -236,7 +236,7 @@
                     android:textColor="?attr/colorOnSurface"
                     android:textIsSelectable="true"
                     android:textSize="12sp"
-                    tools:text="adb shell pm grant me.jegxiao.honortoolbox android.permission.WRITE_SECURE_SETTINGS" />
+                    tools:text="adb shell pm grant me.jegxiao.honortools android.permission.WRITE_SECURE_SETTINGS" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.core
+package me.jegxiao.honortools.core
 
 import android.app.PendingIntent
 import android.content.Intent

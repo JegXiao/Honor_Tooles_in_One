@@ -14,17 +14,17 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "me.jegxiao.honortoolbox"
+    namespace = "me.jegxiao.honortools"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "me.jegxiao.honortoolbox"
+        applicationId = "me.jegxiao.honortools"
         minSdk = 24
         targetSdk = 37
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

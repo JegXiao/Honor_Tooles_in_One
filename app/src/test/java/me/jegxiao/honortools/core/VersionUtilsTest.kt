@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.core
+package me.jegxiao.honortools.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

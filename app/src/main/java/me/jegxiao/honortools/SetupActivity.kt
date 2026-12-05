@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox
+package me.jegxiao.honortools
 
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -18,14 +18,14 @@ import androidx.core.net.toUri
 import androidx.core.widget.NestedScrollView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import me.jegxiao.honortoolbox.core.RootShell
-import me.jegxiao.honortoolbox.core.ShizukuManager
-import me.jegxiao.honortoolbox.core.applyEdgeToEdge
-import me.jegxiao.honortoolbox.core.requestTileRefresh
-import me.jegxiao.honortoolbox.features.PerfMode
-import me.jegxiao.honortoolbox.features.ScreenTimeout
-import me.jegxiao.honortoolbox.features.WirelessDebug
-import me.jegxiao.honortoolbox.widget.ToolboxWidgetProvider
+import me.jegxiao.honortools.core.RootShell
+import me.jegxiao.honortools.core.ShizukuManager
+import me.jegxiao.honortools.core.applyEdgeToEdge
+import me.jegxiao.honortools.core.requestTileRefresh
+import me.jegxiao.honortools.features.PerfMode
+import me.jegxiao.honortools.features.ScreenTimeout
+import me.jegxiao.honortools.features.WirelessDebug
+import me.jegxiao.honortools.widget.ToolboxWidgetProvider
 import rikka.shizuku.Shizuku
 
 class SetupActivity : AppCompatActivity() {

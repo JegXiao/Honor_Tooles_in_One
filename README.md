@@ -34,7 +34,7 @@
 - **2×2 桌面小组件**：四个格子对应四个功能，点按即切换，实时显示当前状态。
 - **透明占位小组件**：初始 1×1、可横竖拉伸，近乎透明但保留极淡双色轮廓；点按无任何反应，适合占住桌面空白区域，或把新 App 挤到后面的页面。
 - **统一授权页**：集中管理 Shizuku、ADB、Root 与「修改系统设置」特殊权限。
-- **检查更新**：主页底部「检查更新」访问 GitHub Releases，发现新版本后可下载 APK 并调起系统安装器；如果 API 访问不上，可用旁边的「在浏览器中打开」直接打开稳定下载链接。没有后台轮询。
+- **检查更新**：主页底部「检查更新」访问 GitHub Releases，发现新版本后可下载 APK 并调起系统安装器；如果 API 访问不上，可用旁边的「在浏览器中打开」直接打开 Releases latest 页面查看版本。没有后台轮询。
 - **无常驻后台服务、无统计、无广告**；只有手动检查更新时才会联网。界面支持深色模式与边到边显示。
 - 所有写入都会回读校验，失败时明确提示，不假装成功。
 
@@ -52,6 +52,8 @@
 > 本项目根目录存在 `keystore.properties`（已被 git 忽略）时，Android Studio 构建的 debug 包也会使用专用 release keystore；之后 debug / release 可以互相覆盖（versionCode 不降）。
 >
 > 从 v1.0 开始，Release 使用固定证书签名，后续版本只要递增 `versionCode` 即可直接覆盖升级。
+>
+> **包名变更**：v1.6 起 `applicationId` 为 `me.jegxiao.honortools`。v1.5 及以前的旧包 `me.jegxiao.honortoolbox` 与新包是不同应用，无法覆盖升级；需要单独安装新包。
 
 Release APK 签名证书 SHA-256：
 
@@ -133,8 +135,8 @@ keyPassword=你的密码
 不使用 Shizuku 时，可以在电脑上通过 ADB 执行一次下面的命令。第一条授予安全设置权限（导航、无线调试），第二条授予「修改系统设置」特殊权限（熄屏时间、性能模式备用路径）：
 
 ```bash
-adb shell pm grant me.jegxiao.honortoolbox android.permission.WRITE_SECURE_SETTINGS
-adb shell appops set me.jegxiao.honortoolbox android:write_settings allow
+adb shell pm grant me.jegxiao.honortools android.permission.WRITE_SECURE_SETTINGS
+adb shell appops set me.jegxiao.honortools android:write_settings allow
 ```
 
 也可以在「授权与帮助」页面点「复制命令」直接复制这两行。执行完回到 App 点「重新检查」。
@@ -146,8 +148,8 @@ adb shell appops set me.jegxiao.honortoolbox android:write_settings allow
 - 撤销权限：
 
   ```bash
-  adb shell pm revoke me.jegxiao.honortoolbox android.permission.WRITE_SECURE_SETTINGS
-  adb shell appops set me.jegxiao.honortoolbox android:write_settings deny
+  adb shell pm revoke me.jegxiao.honortools android.permission.WRITE_SECURE_SETTINGS
+  adb shell appops set me.jegxiao.honortools android:write_settings deny
   ```
 
 - 如果 `pm grant` 报 `Unknown package`，先安装 APK。
@@ -158,8 +160,8 @@ adb shell appops set me.jegxiao.honortoolbox android:write_settings allow
 「授权与帮助」页面提供「没有电脑？尝试 Root 一键授权」。点击后 App 会执行：
 
 ```bash
-pm grant me.jegxiao.honortoolbox android.permission.WRITE_SECURE_SETTINGS
-appops set me.jegxiao.honortoolbox android:write_settings allow
+pm grant me.jegxiao.honortools android.permission.WRITE_SECURE_SETTINGS
+appops set me.jegxiao.honortools android:write_settings allow
 ```
 
 没有可用的 `su` 时会提示失败，不会卡住界面。无线调试和性能模式的写入路径也会在需要时尝试 Root。
@@ -173,7 +175,7 @@ appops set me.jegxiao.honortoolbox android:write_settings allow
 - **无线调试开关**：直接切换；需要 Android 11+。
 - **性能模式开关**：直接切换；仅荣耀 / 华为设备显示可用状态。
 - **授权与帮助**：统一管理 Shizuku、ADB、Root 与「修改系统设置」权限。
-- **检查更新**：版本号旁有「检查更新」和「在浏览器中打开」两个按钮；前者检查并下载，后者直接打开稳定下载链接（GitHub API 不可用时使用）。首次安装需允许「安装未知应用」。
+- **检查更新**：版本号旁有「检查更新」和「在浏览器中打开」两个按钮；前者检查并下载，后者直接打开 Releases latest 页面查看版本（GitHub API 不可用时使用）。首次安装需允许「安装未知应用」。
 
 ### 控制中心磁贴
 
@@ -220,7 +222,7 @@ appops set me.jegxiao.honortoolbox android:write_settings allow
 
 ```text
 app/src/main/java/
-├── me/jegxiao/honortoolbox/
+├── me/jegxiao/honortools/
 │   ├── MainActivity.kt              # 四功能主页
 │   ├── ScreenTimeoutActivity.kt     # 熄屏时间选择页
 │   ├── SetupActivity.kt             # 授权与帮助
@@ -284,13 +286,13 @@ app/src/main/java/
 **透明占位小组件**
 
 - 初始 1×1、双向可拉伸；背景 `bg_transparent_widget` 只铺约 2% 白色，外加一圈极淡的黑 / 白双色描边。
-- 根布局显式绑定一个指向 `TransparentWidgetProvider` 的空广播 `PendingIntent`（action `me.jegxiao.honortoolbox.widget.TRANSPARENT_NOOP`）；`onReceive` 收到后直接返回，不启动任何界面。这样既满足「点按无反应」，也能阻止 MagicOS 桌面在没有点击事件时默认打开所属 App。
+- 根布局显式绑定一个指向 `TransparentWidgetProvider` 的空广播 `PendingIntent`（action `me.jegxiao.honortools.widget.TRANSPARENT_NOOP`）；`onReceive` 收到后直接返回，不启动任何界面。这样既满足「点按无反应」，也能阻止 MagicOS 桌面在没有点击事件时默认打开所属 App。
 - 长按进入桌面编辑 / 缩放由桌面处理；组件不注册配置 Activity，也不发起网络请求。
 
 **检查更新**
 
 - 手动点击主页底部「检查更新」时，GET `https://api.github.com/repos/JegXiao/Honor_Tooles_in_One/releases/latest`，读取 `tag_name`、`html_url` 和 `assets[].browser_download_url`。
-- 如果 API 无法访问，主页常驻的「在浏览器中打开」会直接打开稳定 APK 直链；检查失败对话框也提供「重试」和「在浏览器中打开」两个兜底入口。
+- 如果 API 无法访问，主页常驻的「在浏览器中打开」会直接打开 Releases latest 页面；检查失败对话框也提供「重试」和「在浏览器中打开」两个兜底入口。
 - 用 `VersionUtils` 按数字段比较 tag（去掉 `v`）与 `BuildConfig.VERSION_NAME`，不使用字符串直接比较。
 - 下载 APK 到 `cacheDir/updates`，用 `PackageManager.getPackageArchiveInfo` 校验包名和 `versionCode`；通过 `FileProvider`（`cache-path`）交给系统安装器。
 - 未授予「安装未知应用」时跳转 `ACTION_MANAGE_UNKNOWN_APP_SOURCES`，返回后再提示安装。
@@ -331,6 +333,7 @@ app/src/main/java/
 - Shizuku 的「应用管理」列表在部分版本 / ROM 上可能不显示本应用；以本 App「授权与帮助」的状态为准，不影响已有授权和功能。
 - 检查更新使用 GitHub 公共 API，未登录限流 60 次/小时；失败会显示 HTTP 状态或网络错误，并提供「在浏览器中打开」作为兜底，不会静默失败。
 - 自更新依赖相同签名；从旧的默认 debug 签名包切到专用签名仍需卸载一次，之后 debug / release 可互相覆盖。
+- v1.6 起 `applicationId` 变更：v1.5 及以前的旧包无法通过应用内更新切换到新包，需要手动安装新包。
 - 安装更新需要系统「安装未知应用」授权，系统安装器仍会要求确认；App 不做静默安装。
 - 多用户、平行空间、分身应用需要各自安装并授权。
 - 没有适配 Android 桌面模式、折叠屏展开态的特殊导航栏形态。
@@ -339,7 +342,8 @@ app/src/main/java/
 ## 版本与发布
 
 - 版本号单一源头：`app/build.gradle.kts` 的 `versionName`（对外）与 `versionCode`（升级序号）。
-- 当前版本：**v1.5**（`versionCode = 6`）。
+- 当前版本：**v1.6**（`versionCode = 7`）。
+- v1.6 将 `applicationId` / `namespace` 改为 `me.jegxiao.honortools`；「在浏览器中打开」改为打开 Releases latest 页面查看版本。旧包 `me.jegxiao.honortoolbox`（v1.5 及以前）与新包是不同应用，无法覆盖升级，需要单独安装。
 - v1.5 新增主页「检查更新」：GitHub Releases 检查、下载 APK、FileProvider + 系统安装器，并提供「在浏览器中打开」兜底；Android Studio debug 构建在存在 `keystore.properties` 时复用专用 release 签名。
 - v1.4 新增透明占位小组件；熄屏时间长档位从「永不」改为 30 分钟（Android 17 / MagicOS 11 的系统设置已移除「永不」，非列表值会被重置成 30 秒）。
 - v1.1 修复了 v1.0 Release 包启动闪退：AGP 9 默认的类重打包与 Kotlin 集合类冲突，`app/src/main/keepRules/rules.keep` 已用 `-dontrepackage` 关闭该优化。
@@ -386,7 +390,7 @@ app/src/main/java/
 - **2×2 home screen widget**: four cells, one per feature, with live state.
 - **Transparent spacer widget**: starts at 1×1, resizes in both directions, nearly transparent with a very faint dual-tone border; tapping does nothing. Useful for reserving empty home screen space or pushing new apps to later pages.
 - **Unified setup page**: manage Shizuku, ADB, Root and the "Modify system settings" special access in one place.
-- **Update check**: the "Check for updates" button at the bottom of the home screen queries GitHub Releases, downloads a newer APK and opens the system installer; if the GitHub API is unreachable, the "Open in browser" button next to it opens the stable download link directly. No background polling.
+- **Update check**: the "Check for updates" button at the bottom of the home screen queries GitHub Releases, downloads a newer APK and opens the system installer; if the GitHub API is unreachable, the "Open in browser" button next to it opens the Releases latest page so you can inspect the version. No background polling.
 - **No always-on background service, no analytics, no ads**; network is used only for a manual update check. Dark mode and edge-to-edge UI.
 - Every write is verified by reading the setting back; failures are reported instead of silently pretending success.
 
@@ -404,6 +408,8 @@ app/src/main/java/
 > When `keystore.properties` exists at the project root (git-ignored), Android Studio debug builds also use the dedicated release keystore, so debug and release APKs can overwrite each other as long as `versionCode` does not decrease.
 >
 > Starting with v1.0, releases use a fixed certificate, so later versions can be installed over earlier ones as long as `versionCode` increases.
+>
+> **Package change**: starting with v1.6 the `applicationId` is `me.jegxiao.honortools`. The old package `me.jegxiao.honortoolbox` (v1.5 and earlier) is a separate app and cannot be upgraded in place; install the new package separately.
 
 Release APK certificate SHA-256:
 
@@ -485,8 +491,8 @@ Navigation switching on HONOR / HUAWEI **requires** Shizuku: the system Settings
 Without Shizuku, run these commands once from a computer. The first grants secure-settings access (navigation, wireless debugging); the second grants the "Modify system settings" special access (screen timeout and the performance-mode fallback):
 
 ```bash
-adb shell pm grant me.jegxiao.honortoolbox android.permission.WRITE_SECURE_SETTINGS
-adb shell appops set me.jegxiao.honortoolbox android:write_settings allow
+adb shell pm grant me.jegxiao.honortools android.permission.WRITE_SECURE_SETTINGS
+adb shell appops set me.jegxiao.honortools android:write_settings allow
 ```
 
 The "Copy command" button in "Setup & help" copies both lines. Press "Recheck" when done.
@@ -496,8 +502,8 @@ The "Copy command" button in "Setup & help" copies both lines. Press "Recheck" w
 - Revoke with:
 
   ```bash
-  adb shell pm revoke me.jegxiao.honortoolbox android.permission.WRITE_SECURE_SETTINGS
-  adb shell appops set me.jegxiao.honortoolbox android:write_settings deny
+  adb shell pm revoke me.jegxiao.honortools android.permission.WRITE_SECURE_SETTINGS
+  adb shell appops set me.jegxiao.honortools android:write_settings deny
   ```
 
 - If `pm grant` reports `Unknown package`, install the APK first.
@@ -508,8 +514,8 @@ The "Copy command" button in "Setup & help" copies both lines. Press "Recheck" w
 "Setup & help" offers "No computer? Try one-tap Root authorization". The app runs:
 
 ```bash
-pm grant me.jegxiao.honortoolbox android.permission.WRITE_SECURE_SETTINGS
-appops set me.jegxiao.honortoolbox android:write_settings allow
+pm grant me.jegxiao.honortools android.permission.WRITE_SECURE_SETTINGS
+appops set me.jegxiao.honortools android:write_settings allow
 ```
 
 It reports failure if `su` is unavailable instead of freezing the UI. Wireless debugging and performance mode also try root when needed.
@@ -523,7 +529,7 @@ It reports failure if `su` is unavailable instead of freezing the UI. Wireless d
 - **Wireless debugging switch**: toggles directly; requires Android 11+.
 - **Performance mode switch**: toggles directly; only meaningful on HONOR / HUAWEI.
 - **Setup & help**: manages Shizuku, ADB, Root and "Modify system settings".
-- **Check for updates**: two buttons next to the version — "Check for updates" queries GitHub Releases and downloads a newer APK, while "Open in browser" opens the stable download link directly (useful when the GitHub API is unreachable). The first install requires allowing "install unknown apps".
+- **Check for updates**: two buttons next to the version — "Check for updates" queries GitHub Releases and downloads a newer APK, while "Open in browser" opens the Releases latest page so you can inspect the version (useful when the GitHub API is unreachable). The first install requires allowing "install unknown apps".
 
 ### Quick Settings tiles
 
@@ -570,7 +576,7 @@ Long-press an empty area → Widgets → "Transparent spacer" → drag to the ho
 
 ```text
 app/src/main/java/
-├── me/jegxiao/honortoolbox/
+├── me/jegxiao/honortools/
 │   ├── MainActivity.kt              # Four-feature dashboard
 │   ├── ScreenTimeoutActivity.kt     # Screen timeout picker
 │   ├── SetupActivity.kt             # Setup & help
@@ -634,13 +640,13 @@ app/src/main/java/
 **Transparent spacer widget**
 
 - Starts at 1×1 and resizes in both directions; `bg_transparent_widget` uses about 2% white fill plus a very faint black/white dual-tone border.
-- The root layout explicitly binds a no-op broadcast `PendingIntent` (action `me.jegxiao.honortoolbox.widget.TRANSPARENT_NOOP`) to `TransparentWidgetProvider`; `onReceive` returns immediately. This consumes the tap and also prevents MagicOS from opening the owning app when a widget has no click event.
+- The root layout explicitly binds a no-op broadcast `PendingIntent` (action `me.jegxiao.honortools.widget.TRANSPARENT_NOOP`) to `TransparentWidgetProvider`; `onReceive` returns immediately. This consumes the tap and also prevents MagicOS from opening the owning app when a widget has no click event.
 - Long-press editing/resizing is handled by the launcher; the widget declares no configuration activity and makes no network requests.
 
 **Update check**
 
 - A manual tap on "Check for updates" (bottom of the home screen) GETs `https://api.github.com/repos/JegXiao/Honor_Tooles_in_One/releases/latest` and reads `tag_name`, `html_url` and `assets[].browser_download_url`.
-- If the API is unreachable, the permanent "Open in browser" button opens the stable APK link directly; the failure dialog also offers "Retry" and "Open in browser".
+- If the API is unreachable, the permanent "Open in browser" button opens the Releases latest page; the failure dialog also offers "Retry" and "Open in browser".
 - `VersionUtils` compares numeric segments of the tag (without `v`) against `BuildConfig.VERSION_NAME`; raw string comparison is not used.
 - The APK is downloaded to `cacheDir/updates`, its package name and `versionCode` are verified with `PackageManager.getPackageArchiveInfo`, and `FileProvider` (`cache-path`) hands it to the system installer.
 - Without the "install unknown apps" grant, the app opens `ACTION_MANAGE_UNKNOWN_APP_SOURCES` and prompts the user to install after returning.
@@ -681,6 +687,7 @@ app/src/main/java/
 - Shizuku's "App management" list may not show this app on some versions/ROMs; use the app's "Setup & help" status instead. It does not affect existing authorization or functionality.
 - Update checks use the public GitHub API, which is limited to 60 requests/hour without authentication; failures show the HTTP status or a network error and offer "Open in browser" as a fallback instead of failing silently.
 - Self-update depends on matching signatures; switching from an old default-debug-signed build to the dedicated signature still requires one uninstall. Afterwards debug and release can overwrite each other.
+- The `applicationId` changed in v1.6: builds v1.5 and earlier cannot switch to the new package through the in-app updater; install the new package manually.
 - Installing an update requires the system "install unknown apps" grant, and the system installer still asks for confirmation; the app never installs silently.
 - Multi-user, Parallel Space and app cloning require separate installs and grants.
 - Android desktop mode and special navigation bar layouts on unfolded foldables are not adapted.
@@ -689,7 +696,8 @@ app/src/main/java/
 ## Version and Releases
 
 - Single version source: `versionName` (public) and `versionCode` (upgrade counter) in `app/build.gradle.kts`.
-- Current version: **v1.5** (`versionCode = 6`).
+- Current version: **v1.6** (`versionCode = 7`).
+- v1.6 changes the `applicationId` / `namespace` to `me.jegxiao.honortools` and makes "Open in browser" open the Releases latest page so you can inspect the version. The old package `me.jegxiao.honortoolbox` (v1.5 and earlier) is a separate app and cannot be upgraded in place.
 - v1.5 adds the "Check for updates" flow: GitHub Releases check, APK download, FileProvider + system installer, plus an "Open in browser" fallback; Android Studio debug builds reuse the dedicated release keystore when `keystore.properties` is present.
 - v1.4 adds the transparent spacer widget and changes the long screen-timeout option from "never" to 30 minutes (Android 17 / MagicOS 11 Settings removed "never" and resets non-listed values to 30 seconds).
 - v1.1 fixes a startup crash in the v1.0 release build: AGP 9's default class repackaging conflicted with Kotlin collection classes. `app/src/main/keepRules/rules.keep` now disables that optimization with `-dontrepackage`.

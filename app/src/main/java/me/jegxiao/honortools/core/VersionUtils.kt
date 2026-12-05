@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.core
+package me.jegxiao.honortools.core
 
 /** 版本号比较：支持 v1.4 / 1.5.0 这类常见 tag 与 versionName 写法。 */
 object VersionUtils {

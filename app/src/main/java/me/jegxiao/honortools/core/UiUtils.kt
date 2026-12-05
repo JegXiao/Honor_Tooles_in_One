@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.core
+package me.jegxiao.honortools.core
 
 import android.app.Activity
 import android.content.res.Configuration

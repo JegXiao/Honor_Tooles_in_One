@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox
+package me.jegxiao.honortools
 
 import android.app.StatusBarManager
 import android.content.ActivityNotFoundException
@@ -21,11 +21,11 @@ import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.radiobutton.MaterialRadioButton
-import me.jegxiao.honortoolbox.core.applyEdgeToEdge
-import me.jegxiao.honortoolbox.core.requestTileRefresh
-import me.jegxiao.honortoolbox.features.ScreenTimeout
-import me.jegxiao.honortoolbox.tiles.ScreenTimeoutTileService
-import me.jegxiao.honortoolbox.widget.ToolboxWidgetProvider
+import me.jegxiao.honortools.core.applyEdgeToEdge
+import me.jegxiao.honortools.core.requestTileRefresh
+import me.jegxiao.honortools.features.ScreenTimeout
+import me.jegxiao.honortools.tiles.ScreenTimeoutTileService
+import me.jegxiao.honortools.widget.ToolboxWidgetProvider
 
 class ScreenTimeoutActivity : AppCompatActivity() {
 

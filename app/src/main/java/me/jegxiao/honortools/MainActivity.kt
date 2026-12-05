@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox
+package me.jegxiao.honortools
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -19,20 +19,20 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
-import me.jegxiao.honortoolbox.core.ShizukuManager
-import me.jegxiao.honortoolbox.core.UpdateCheckResult
-import me.jegxiao.honortoolbox.core.UpdateChecker
-import me.jegxiao.honortoolbox.core.UpdateDownloadResult
-import me.jegxiao.honortoolbox.core.UpdateInfo
-import me.jegxiao.honortoolbox.core.applyEdgeToEdge
-import me.jegxiao.honortoolbox.core.requestTileRefresh
-import me.jegxiao.honortoolbox.features.NavMode
-import me.jegxiao.honortoolbox.features.NavModeManager
-import me.jegxiao.honortoolbox.features.PerfMode
-import me.jegxiao.honortoolbox.features.ScreenTimeout
-import me.jegxiao.honortoolbox.features.SwitchResult
-import me.jegxiao.honortoolbox.features.WirelessDebug
-import me.jegxiao.honortoolbox.widget.ToolboxWidgetProvider
+import me.jegxiao.honortools.core.ShizukuManager
+import me.jegxiao.honortools.core.UpdateCheckResult
+import me.jegxiao.honortools.core.UpdateChecker
+import me.jegxiao.honortools.core.UpdateDownloadResult
+import me.jegxiao.honortools.core.UpdateInfo
+import me.jegxiao.honortools.core.applyEdgeToEdge
+import me.jegxiao.honortools.core.requestTileRefresh
+import me.jegxiao.honortools.features.NavMode
+import me.jegxiao.honortools.features.NavModeManager
+import me.jegxiao.honortools.features.PerfMode
+import me.jegxiao.honortools.features.ScreenTimeout
+import me.jegxiao.honortools.features.SwitchResult
+import me.jegxiao.honortools.features.WirelessDebug
+import me.jegxiao.honortools.widget.ToolboxWidgetProvider
 import rikka.shizuku.Shizuku
 import java.io.File
 
@@ -206,7 +206,7 @@ class MainActivity : AppCompatActivity() {
         versionText.setOnClickListener { copyVersionInfo() }
         checkUpdateButton.setOnClickListener { checkForUpdates() }
         openBrowserButton.setOnClickListener {
-            openExternalUrl(UpdateChecker.APK_DOWNLOAD_URL)
+            openExternalUrl(UpdateChecker.RELEASE_PAGE_URL)
         }
     }
 
@@ -531,10 +531,8 @@ class MainActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.update_later, null)
 
-        if (info.apkUrl.isNotBlank()) {
-            builder.setNeutralButton(R.string.open_in_browser) { _, _ ->
-                openExternalUrl(info.apkUrl)
-            }
+        builder.setNeutralButton(R.string.open_in_browser) { _, _ ->
+            openExternalUrl(UpdateChecker.RELEASE_PAGE_URL)
         }
         builder.show()
     }
@@ -547,7 +545,7 @@ class MainActivity : AppCompatActivity() {
             .setMessage(text)
             .setPositiveButton(R.string.update_retry) { _, _ -> checkForUpdates() }
             .setNeutralButton(R.string.open_in_browser) { _, _ ->
-                openExternalUrl(UpdateChecker.APK_DOWNLOAD_URL)
+                openExternalUrl(UpdateChecker.RELEASE_PAGE_URL)
             }
             .setNegativeButton(R.string.update_later, null)
             .show()

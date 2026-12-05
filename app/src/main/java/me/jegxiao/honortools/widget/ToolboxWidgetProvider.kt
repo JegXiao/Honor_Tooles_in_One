@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.widget
+package me.jegxiao.honortools.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -10,17 +10,17 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.RemoteViews
 import android.widget.Toast
-import me.jegxiao.honortoolbox.MainActivity
-import me.jegxiao.honortoolbox.R
-import me.jegxiao.honortoolbox.ScreenTimeoutActivity
-import me.jegxiao.honortoolbox.SetupActivity
-import me.jegxiao.honortoolbox.core.RootShell
-import me.jegxiao.honortoolbox.features.NavMode
-import me.jegxiao.honortoolbox.features.NavModeManager
-import me.jegxiao.honortoolbox.features.PerfMode
-import me.jegxiao.honortoolbox.features.ScreenTimeout
-import me.jegxiao.honortoolbox.features.SwitchResult
-import me.jegxiao.honortoolbox.features.WirelessDebug
+import me.jegxiao.honortools.MainActivity
+import me.jegxiao.honortools.R
+import me.jegxiao.honortools.ScreenTimeoutActivity
+import me.jegxiao.honortools.SetupActivity
+import me.jegxiao.honortools.core.RootShell
+import me.jegxiao.honortools.features.NavMode
+import me.jegxiao.honortools.features.NavModeManager
+import me.jegxiao.honortools.features.PerfMode
+import me.jegxiao.honortools.features.ScreenTimeout
+import me.jegxiao.honortools.features.SwitchResult
+import me.jegxiao.honortools.features.WirelessDebug
 
 /**
  * 2×2 桌面小组件：四个功能各占一格，点按即可切换。
@@ -180,10 +180,10 @@ class ToolboxWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        private const val ACTION_NAV = "me.jegxiao.honortoolbox.widget.NAV"
-        private const val ACTION_TIMEOUT = "me.jegxiao.honortoolbox.widget.TIMEOUT"
-        private const val ACTION_WIRELESS = "me.jegxiao.honortoolbox.widget.WIRELESS"
-        private const val ACTION_PERF = "me.jegxiao.honortoolbox.widget.PERF"
+        private const val ACTION_NAV = "me.jegxiao.honortools.widget.NAV"
+        private const val ACTION_TIMEOUT = "me.jegxiao.honortools.widget.TIMEOUT"
+        private const val ACTION_WIRELESS = "me.jegxiao.honortools.widget.WIRELESS"
+        private const val ACTION_PERF = "me.jegxiao.honortools.widget.PERF"
 
         private const val SECTION_NAV = "nav"
 

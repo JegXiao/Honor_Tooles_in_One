@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.core
+package me.jegxiao.honortools.core
 
 import android.content.Context
 import android.content.Intent
@@ -10,8 +10,8 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import androidx.core.content.FileProvider
-import me.jegxiao.honortoolbox.BuildConfig
-import me.jegxiao.honortoolbox.R
+import me.jegxiao.honortools.BuildConfig
+import me.jegxiao.honortools.R
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -43,8 +43,8 @@ sealed class UpdateDownloadResult {
  */
 object UpdateChecker {
 
-    const val APK_DOWNLOAD_URL =
-        "https://github.com/JegXiao/Honor_Tooles_in_One/releases/latest/download/Honor_Tooles_in_One.apk"
+    const val RELEASE_PAGE_URL =
+        "https://github.com/JegXiao/Honor_Tooles_in_One/releases/latest"
 
     private const val API_URL =
         "https://api.github.com/repos/JegXiao/Honor_Tooles_in_One/releases/latest"

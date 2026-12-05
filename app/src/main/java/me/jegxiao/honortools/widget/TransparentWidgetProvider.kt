@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.widget
+package me.jegxiao.honortools.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -6,7 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import me.jegxiao.honortoolbox.R
+import me.jegxiao.honortools.R
 
 /**
  * 近乎透明的桌面占位组件。
@@ -48,6 +48,6 @@ class TransparentWidgetProvider : AppWidgetProvider() {
     }
 
     private companion object {
-        const val ACTION_NOOP = "me.jegxiao.honortoolbox.widget.TRANSPARENT_NOOP"
+        const val ACTION_NOOP = "me.jegxiao.honortools.widget.TRANSPARENT_NOOP"
     }
 }

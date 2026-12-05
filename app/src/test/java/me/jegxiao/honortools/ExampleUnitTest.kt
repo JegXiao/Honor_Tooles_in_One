@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox
+package me.jegxiao.honortools
 
 import org.junit.Test
 

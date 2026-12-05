@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox
+package me.jegxiao.honortools
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,6 +18,6 @@ class ExampleInstrumentedTest {
     @Test
     fun useAppContext() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("me.jegxiao.honortoolbox", appContext.packageName)
+        assertEquals("me.jegxiao.honortools", appContext.packageName)
     }
 }

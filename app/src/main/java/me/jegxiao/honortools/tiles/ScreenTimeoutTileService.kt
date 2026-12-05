@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.tiles
+package me.jegxiao.honortools.tiles
 
 import android.content.Intent
 import android.graphics.drawable.Icon
@@ -6,12 +6,12 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
-import me.jegxiao.honortoolbox.R
-import me.jegxiao.honortoolbox.ScreenTimeoutActivity
-import me.jegxiao.honortoolbox.core.requestTileRefresh
-import me.jegxiao.honortoolbox.core.startActivityFromTile
-import me.jegxiao.honortoolbox.features.ScreenTimeout
-import me.jegxiao.honortoolbox.widget.ToolboxWidgetProvider
+import me.jegxiao.honortools.R
+import me.jegxiao.honortools.ScreenTimeoutActivity
+import me.jegxiao.honortools.core.requestTileRefresh
+import me.jegxiao.honortools.core.startActivityFromTile
+import me.jegxiao.honortools.features.ScreenTimeout
+import me.jegxiao.honortools.widget.ToolboxWidgetProvider
 
 /**
  * 控制中心磁贴：未激活写 2 分钟，激活写 30 分钟。

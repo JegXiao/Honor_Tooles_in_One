@@ -12,8 +12,8 @@
 # Shizuku 的 Binder 代理和 provider 依赖类名，保留以免 release 构建被裁掉。
 -keep class rikka.shizuku.** { *; }
 -keep class moe.shizuku.** { *; }
--keep class me.jegxiao.honortoolbox.tiles.** { *; }
--keep class me.jegxiao.honortoolbox.widget.** { *; }
+-keep class me.jegxiao.honortools.tiles.** { *; }
+-keep class me.jegxiao.honortools.widget.** { *; }
 
 # If your project uses WebView with JS, uncomment the following
 # and specify the fully qualified class name to the JavaScript interface

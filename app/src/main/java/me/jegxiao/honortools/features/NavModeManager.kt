@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.features
+package me.jegxiao.honortools.features
 
 import android.Manifest
 import android.content.Context
@@ -6,9 +6,9 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import me.jegxiao.honortoolbox.R
-import me.jegxiao.honortoolbox.core.ShizukuManager
-import me.jegxiao.honortoolbox.core.ShellResult
+import me.jegxiao.honortools.R
+import me.jegxiao.honortools.core.ShizukuManager
+import me.jegxiao.honortools.core.ShellResult
 import java.util.Locale
 
 enum class NavMode { THREE_BUTTON, TWO_BUTTON, GESTURE }

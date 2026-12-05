@@ -1,9 +1,9 @@
-package me.jegxiao.honortoolbox.features
+package me.jegxiao.honortools.features
 
 import android.content.Context
 import android.net.Uri
 import android.provider.Settings
-import me.jegxiao.honortoolbox.R
+import me.jegxiao.honortools.R
 
 data class ScreenTimeoutOption(val millis: Int, val label: String)
 

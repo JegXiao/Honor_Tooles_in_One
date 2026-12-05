@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.tiles
+package me.jegxiao.honortools.tiles
 
 import android.content.Intent
 import android.graphics.drawable.Icon
@@ -8,14 +8,14 @@ import android.os.Looper
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
-import me.jegxiao.honortoolbox.R
-import me.jegxiao.honortoolbox.SetupActivity
-import me.jegxiao.honortoolbox.core.ShizukuManager
-import me.jegxiao.honortoolbox.core.startActivityFromTile
-import me.jegxiao.honortoolbox.features.NavMode
-import me.jegxiao.honortoolbox.features.NavModeManager
-import me.jegxiao.honortoolbox.features.SwitchResult
-import me.jegxiao.honortoolbox.widget.ToolboxWidgetProvider
+import me.jegxiao.honortools.R
+import me.jegxiao.honortools.SetupActivity
+import me.jegxiao.honortools.core.ShizukuManager
+import me.jegxiao.honortools.core.startActivityFromTile
+import me.jegxiao.honortools.features.NavMode
+import me.jegxiao.honortools.features.NavModeManager
+import me.jegxiao.honortools.features.SwitchResult
+import me.jegxiao.honortools.widget.ToolboxWidgetProvider
 
 /** 控制中心磁贴：一键切换三键 / 手势导航。 */
 class NavTileService : TileService() {

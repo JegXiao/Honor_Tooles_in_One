@@ -1,4 +1,4 @@
-package me.jegxiao.honortoolbox.features
+package me.jegxiao.honortools.features
 
 import android.Manifest
 import android.content.Context
@@ -8,9 +8,9 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import me.jegxiao.honortoolbox.core.RootShell
-import me.jegxiao.honortoolbox.core.ShizukuManager
-import me.jegxiao.honortoolbox.core.ShellResult
+import me.jegxiao.honortools.core.RootShell
+import me.jegxiao.honortools.core.ShizukuManager
+import me.jegxiao.honortools.core.ShellResult
 import java.util.concurrent.Executors
 
 /**
