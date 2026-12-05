@@ -15,10 +15,15 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import me.jegxiao.honortoolbox.core.ShizukuManager
+import me.jegxiao.honortoolbox.core.UpdateCheckResult
+import me.jegxiao.honortoolbox.core.UpdateChecker
+import me.jegxiao.honortoolbox.core.UpdateDownloadResult
+import me.jegxiao.honortoolbox.core.UpdateInfo
 import me.jegxiao.honortoolbox.core.applyEdgeToEdge
 import me.jegxiao.honortoolbox.core.requestTileRefresh
 import me.jegxiao.honortoolbox.features.NavMode
@@ -29,6 +34,7 @@ import me.jegxiao.honortoolbox.features.SwitchResult
 import me.jegxiao.honortoolbox.features.WirelessDebug
 import me.jegxiao.honortoolbox.widget.ToolboxWidgetProvider
 import rikka.shizuku.Shizuku
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
@@ -53,6 +59,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var perfProgress: LinearProgressIndicator
     private lateinit var setupState: TextView
     private lateinit var versionText: TextView
+    private lateinit var checkUpdateButton: MaterialButton
+    private lateinit var openBrowserButton: MaterialButton
 
     private var navBusy = false
     private var wirelessBusy = false
@@ -60,6 +68,9 @@ class MainActivity : AppCompatActivity() {
     private var pendingWirelessTarget: Boolean? = null
     private var pendingPerfTarget: Boolean? = null
     private var updatingSwitches = false
+    private var updateChecking = false
+    private var pendingUpdateFile: File? = null
+    private var waitingForInstallPermission = false
 
     private val settingsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
@@ -134,6 +145,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         refreshUi()
         updateWidget()
+        maybePromptPendingInstall()
     }
 
     override fun onDestroy() {
@@ -160,6 +172,8 @@ class MainActivity : AppCompatActivity() {
         perfProgress = findViewById(R.id.perf_progress)
         setupState = findViewById(R.id.setup_state)
         versionText = findViewById(R.id.version_text)
+        checkUpdateButton = findViewById(R.id.check_update_button)
+        openBrowserButton = findViewById(R.id.open_browser_button)
     }
 
     private fun setupUi() {
@@ -190,6 +204,10 @@ class MainActivity : AppCompatActivity() {
         }
         versionText.text = getString(R.string.version_label, appVersionName())
         versionText.setOnClickListener { copyVersionInfo() }
+        checkUpdateButton.setOnClickListener { checkForUpdates() }
+        openBrowserButton.setOnClickListener {
+            openExternalUrl(UpdateChecker.APK_DOWNLOAD_URL)
+        }
     }
 
     private fun registerShizukuListeners() {
@@ -467,6 +485,170 @@ class MainActivity : AppCompatActivity() {
         if (section != null) {
             intent.removeExtra(EXTRA_SETUP_SECTION)
             openSetup(section)
+        }
+    }
+
+    private fun checkForUpdates() {
+        if (updateChecking) return
+        updateChecking = true
+        checkUpdateButton.isEnabled = false
+        checkUpdateButton.setText(R.string.check_update_checking)
+
+        UpdateChecker.check(this) { result ->
+            updateChecking = false
+            if (!isFinishing && !isDestroyed) {
+                checkUpdateButton.isEnabled = true
+                checkUpdateButton.setText(R.string.check_update)
+                when (result) {
+                    is UpdateCheckResult.Available -> showUpdateDialog(result.info)
+                    is UpdateCheckResult.UpToDate ->
+                        snackbar(getString(R.string.update_up_to_date, result.currentVersion))
+
+                    is UpdateCheckResult.Failed ->
+                        showUpdateFailureDialog(result.message)
+                }
+            }
+        }
+    }
+
+    private fun showUpdateDialog(info: UpdateInfo) {
+        val current = BuildConfig.VERSION_NAME
+        val notes = info.notes.trim().take(800)
+        var message = if (notes.isBlank()) {
+            getString(R.string.update_available_message, current, info.version)
+        } else {
+            getString(R.string.update_available_message_notes, current, info.version, notes)
+        }
+        if (BuildConfig.DEBUG && !BuildConfig.DEBUG_RELEASE_SIGNED) {
+            message += "\n\n" + getString(R.string.update_debug_warning)
+        }
+
+        val builder = MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.update_available_title, info.version))
+            .setMessage(message)
+            .setPositiveButton(R.string.update_download_install) { _, _ ->
+                startUpdateDownload(info)
+            }
+            .setNegativeButton(R.string.update_later, null)
+
+        if (info.apkUrl.isNotBlank()) {
+            builder.setNeutralButton(R.string.open_in_browser) { _, _ ->
+                openExternalUrl(info.apkUrl)
+            }
+        }
+        builder.show()
+    }
+
+    private fun showUpdateFailureDialog(message: String) {
+        val text = getString(R.string.update_failed, message) + "\n\n" +
+            getString(R.string.update_browser_fallback)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.update_check_failed_title)
+            .setMessage(text)
+            .setPositiveButton(R.string.update_retry) { _, _ -> checkForUpdates() }
+            .setNeutralButton(R.string.open_in_browser) { _, _ ->
+                openExternalUrl(UpdateChecker.APK_DOWNLOAD_URL)
+            }
+            .setNegativeButton(R.string.update_later, null)
+            .show()
+    }
+
+    private fun startUpdateDownload(info: UpdateInfo) {
+        val progressView = layoutInflater.inflate(R.layout.dialog_update_progress, null)
+        val progressBar =
+            progressView.findViewById<LinearProgressIndicator>(R.id.update_progress_bar)
+        val progressText = progressView.findViewById<TextView>(R.id.update_progress_text)
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.update_downloading)
+            .setView(progressView)
+            .setCancelable(false)
+            .show()
+
+        UpdateChecker.download(
+            this,
+            info,
+            onProgress = { percent ->
+                if (!isFinishing && !isDestroyed) {
+                    progressBar.isIndeterminate = percent < 0
+                    if (percent >= 0) {
+                        progressBar.progress = percent
+                        progressText.text =
+                            getString(R.string.update_download_progress, percent)
+                    }
+                }
+            }
+        ) { result ->
+            if (dialog.isShowing) dialog.dismiss()
+            if (!isFinishing && !isDestroyed) {
+                when (result) {
+                    is UpdateDownloadResult.Ready -> {
+                        pendingUpdateFile = result.file
+                        if (!UpdateChecker.hasInstallPermission(this)) {
+                            showInstallPermissionDialog()
+                        } else if (!UpdateChecker.install(this, result.file)) {
+                            snackbar(R.string.update_install_failed)
+                        } else {
+                            pendingUpdateFile = null
+                        }
+                    }
+
+                    is UpdateDownloadResult.Failed ->
+                        snackbar(getString(R.string.update_download_failed, result.message))
+                }
+            }
+        }
+    }
+
+    private fun showInstallPermissionDialog() {
+        waitingForInstallPermission = true
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.update_install_permission_title)
+            .setMessage(R.string.update_install_permission_message)
+            .setPositiveButton(R.string.update_go_settings) { _, _ ->
+                if (!UpdateChecker.openUnknownSourcesSettings(this)) {
+                    snackbar(R.string.update_install_failed)
+                }
+            }
+            .setNegativeButton(R.string.update_later) { _, _ -> clearPendingUpdate() }
+            .show()
+    }
+
+    private fun maybePromptPendingInstall() {
+        if (!waitingForInstallPermission) return
+        waitingForInstallPermission = false
+        val file = pendingUpdateFile ?: return
+        if (!file.exists()) {
+            pendingUpdateFile = null
+            return
+        }
+        if (!UpdateChecker.hasInstallPermission(this)) return
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.update_install_ready_title)
+            .setMessage(R.string.update_install_ready_message)
+            .setPositiveButton(R.string.update_install_now) { _, _ ->
+                if (!UpdateChecker.install(this, file)) {
+                    snackbar(R.string.update_install_failed)
+                } else {
+                    pendingUpdateFile = null
+                }
+            }
+            .setNegativeButton(R.string.update_later) { _, _ -> clearPendingUpdate() }
+            .show()
+    }
+
+    private fun clearPendingUpdate() {
+        pendingUpdateFile?.delete()
+        pendingUpdateFile = null
+        waitingForInstallPermission = false
+    }
+
+    private fun openExternalUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            snackbar(R.string.update_open_link_failed)
         }
     }
 

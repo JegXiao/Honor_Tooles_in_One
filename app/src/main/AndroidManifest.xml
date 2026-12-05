@@ -10,6 +10,12 @@
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- 仅用于手动检查 GitHub Releases 更新；没有后台上报。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- 下载更新后调起系统安装器；仍需用户在系统中允许「安装未知应用」。 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
     </queries>
@@ -132,6 +138,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/transparent_widget_info" />
         </receiver>
+
+        <!-- 把 cacheDir/updates 中的更新 APK 安全地交给系统安装器 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

@@ -26,3 +26,7 @@ keystore.properties
 # 工具本地目录
 .zcode/
 *.hprof
+
+# 本地/工具生成的备份文件
+*.bak
+*.bak-*

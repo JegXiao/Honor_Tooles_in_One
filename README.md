@@ -34,7 +34,8 @@
 - **2×2 桌面小组件**：四个格子对应四个功能，点按即切换，实时显示当前状态。
 - **透明占位小组件**：初始 1×1、可横竖拉伸，近乎透明但保留极淡双色轮廓；点按无任何反应，适合占住桌面空白区域，或把新 App 挤到后面的页面。
 - **统一授权页**：集中管理 Shizuku、ADB、Root 与「修改系统设置」特殊权限。
-- **无后台常驻服务、无网络权限、无统计、无广告**；界面支持深色模式与边到边显示。
+- **检查更新**：主页底部「检查更新」访问 GitHub Releases，发现新版本后可下载 APK 并调起系统安装器；如果 API 访问不上，可用旁边的「在浏览器中打开」直接打开稳定下载链接。没有后台轮询。
+- **无常驻后台服务、无统计、无广告**；只有手动检查更新时才会联网。界面支持深色模式与边到边显示。
 - 所有写入都会回读校验，失败时明确提示，不假装成功。
 
 ## 快速开始
@@ -46,7 +47,9 @@
 2. 安装后打开 App，先进入「授权与帮助」完成 Shizuku 或 ADB 授权。
 3. 回到主页，四个功能卡片会实时显示当前系统状态。
 
-> 如果你之前安装的是 Android Studio 编译的 debug 包，首次安装 Release 包需要先卸载旧包：debug 与 release 的签名不同，不能覆盖安装。卸载会清除 adb 授权、Shizuku 授权和桌面小组件。
+> 如果你之前安装的是没有配置专用签名的 debug 包，首次安装 Release 包需要先卸载旧包：debug 与 release 的证书不同，不能覆盖安装。卸载会清除 adb 授权、Shizuku 授权和桌面小组件。
+>
+> 本项目根目录存在 `keystore.properties`（已被 git 忽略）时，Android Studio 构建的 debug 包也会使用专用 release keystore；之后 debug / release 可以互相覆盖（versionCode 不降）。
 >
 > 从 v1.0 开始，Release 使用固定证书签名，后续版本只要递增 `versionCode` 即可直接覆盖升级。
 
@@ -68,6 +71,21 @@ cd Honor_Tooles_in_One
 
 也可以用 Android Studio：打开项目 → 等待 Gradle Sync → 连接手机 → Run。
 
+### 本地签名（让 Android Studio 也用专用 keystore）
+
+在项目根目录新建 `keystore.properties`（该文件已被 `.gitignore` 忽略，绝不入库）：
+
+```properties
+storeFile=C:/path/to/Honor_Tooles_in_One-release.jks
+storePassword=你的密码
+keyAlias=honortoolbox
+keyPassword=你的密码
+```
+
+`app/build.gradle.kts` 会读取它：存在时 debug 与 release 都使用同一个专用 keystore；不存在时回退 `RELEASE_*` 环境变量（CI 使用），再没有则 debug 使用系统默认 debug 签名、release 不签名。
+
+> 从旧的默认 debug 签名包首次切到专用签名，仍需卸载一次；之后 debug/release 同签名，可互相覆盖（versionCode 不降）。
+
 编译环境（来自 `app/build.gradle.kts`、`gradle/wrapper/gradle-wrapper.properties` 与实测）：
 
 | 项目 | 版本 |
@@ -83,9 +101,9 @@ cd Honor_Tooles_in_One
 | core-ktx | 1.19.1 |
 | Shizuku API / Provider | 13.1.5 |
 
-`local.properties` 由 Android Studio 自动生成（`sdk.dir`），已被 `.gitignore` 忽略；项目不需要任何 API Key。
+`local.properties` 由 Android Studio 自动生成（`sdk.dir`），已被 `.gitignore` 忽略；项目不需要 API Key。检查更新使用 GitHub 公共 API，未登录限流 60 次/小时。
 
-> debug APK 使用本机 debug keystore 签名，不能覆盖 Release 包，反之亦然。两者切换时必须先卸载。
+> debug APK 的签名取决于是否提供 `keystore.properties`：提供时与 Release 相同；未提供时为系统默认 debug 签名，不能覆盖 Release 包。两种状态切换需要卸载一次。
 
 ## 授权
 
@@ -155,6 +173,7 @@ appops set me.jegxiao.honortoolbox android:write_settings allow
 - **无线调试开关**：直接切换；需要 Android 11+。
 - **性能模式开关**：直接切换；仅荣耀 / 华为设备显示可用状态。
 - **授权与帮助**：统一管理 Shizuku、ADB、Root 与「修改系统设置」权限。
+- **检查更新**：版本号旁有「检查更新」和「在浏览器中打开」两个按钮；前者检查并下载，后者直接打开稳定下载链接（GitHub API 不可用时使用）。首次安装需允许「安装未知应用」。
 
 ### 控制中心磁贴
 
@@ -210,7 +229,9 @@ app/src/main/java/
 │   │   ├── RootShell.kt             # Root 备用通道
 │   │   ├── UiUtils.kt               # 边到边与系统栏适配
 │   │   ├── TileRefresh.kt           # 刷新四个磁贴
-│   │   └── TileNavigation.kt        # Android 14 磁贴启动 Activity
+│   │   ├── TileNavigation.kt        # Android 14 磁贴启动 Activity
+│   │   ├── UpdateChecker.kt         # GitHub Releases 检查、下载与安装
+│   │   └── VersionUtils.kt          # versionName / tag 数字段比较
 │   ├── features/
 │   │   ├── NavModeManager.kt        # 导航方式读写与 overlay 切换
 │   │   ├── ScreenTimeout.kt         # 熄屏时间读写与格式化
@@ -266,6 +287,16 @@ app/src/main/java/
 - 根布局显式绑定一个指向 `TransparentWidgetProvider` 的空广播 `PendingIntent`（action `me.jegxiao.honortoolbox.widget.TRANSPARENT_NOOP`）；`onReceive` 收到后直接返回，不启动任何界面。这样既满足「点按无反应」，也能阻止 MagicOS 桌面在没有点击事件时默认打开所属 App。
 - 长按进入桌面编辑 / 缩放由桌面处理；组件不注册配置 Activity，也不发起网络请求。
 
+**检查更新**
+
+- 手动点击主页底部「检查更新」时，GET `https://api.github.com/repos/JegXiao/Honor_Tooles_in_One/releases/latest`，读取 `tag_name`、`html_url` 和 `assets[].browser_download_url`。
+- 如果 API 无法访问，主页常驻的「在浏览器中打开」会直接打开稳定 APK 直链；检查失败对话框也提供「重试」和「在浏览器中打开」两个兜底入口。
+- 用 `VersionUtils` 按数字段比较 tag（去掉 `v`）与 `BuildConfig.VERSION_NAME`，不使用字符串直接比较。
+- 下载 APK 到 `cacheDir/updates`，用 `PackageManager.getPackageArchiveInfo` 校验包名和 `versionCode`；通过 `FileProvider`（`cache-path`）交给系统安装器。
+- 未授予「安装未知应用」时跳转 `ACTION_MANAGE_UNKNOWN_APP_SOURCES`，返回后再提示安装。
+- `REQUEST_INSTALL_PACKAGES` 只用于调起系统安装器；现代 Android 不允许静默安装，系统仍会要求确认。
+- 没有后台轮询；除用户主动点击检查外，App 不发起网络请求。
+
 ### Shizuku 接入方式
 
 - 依赖 `dev.rikka.shizuku:api:13.1.5` 与 `provider:13.1.5`，Manifest 中注册 `rikka.shizuku.ShizukuProvider`。
@@ -282,7 +313,8 @@ app/src/main/java/
 
 ## 安全边界与注意事项
 
-- 本 App **不申请 `INTERNET` 权限**，没有联网、统计、广告或后台上传逻辑。
+- 本 App 只在用户主动点击「检查更新」时访问 GitHub Releases API；下载的 APK 只写入 `cacheDir/updates`，安装需要用户允许「安装未知应用」，系统安装器仍会要求确认。除此之外没有联网、统计、广告或后台上传逻辑。
+- App 申请 `INTERNET` 与 `REQUEST_INSTALL_PACKAGES` 两个权限：前者仅用于检查更新，后者仅用于调起系统安装器；没有后台轮询或静默安装。
 - 它确实需要很强的系统权限（Shizuku shell / `WRITE_SECURE_SETTINGS` / `WRITE_SETTINGS`）。请只在自己的设备上安装，并在授权前理解这些权限的影响。
 - 关闭「无线调试」会立即断开已经建立的无线 ADB 连接；远程调试时请避免误触。
 - 切换导航方式后，SystemUI 会短暂重载，这是正常现象。
@@ -297,6 +329,9 @@ app/src/main/java/
 - 熄屏时间、无线调试、性能模式依赖厂商是否保留对应系统设置项；缺失时 App 会显示不支持或失败。
 - Android 17 / MagicOS 11 的系统设置只支持最长 30 分钟，已经无法通过系统设置实现真正的「永不熄屏」。
 - Shizuku 的「应用管理」列表在部分版本 / ROM 上可能不显示本应用；以本 App「授权与帮助」的状态为准，不影响已有授权和功能。
+- 检查更新使用 GitHub 公共 API，未登录限流 60 次/小时；失败会显示 HTTP 状态或网络错误，并提供「在浏览器中打开」作为兜底，不会静默失败。
+- 自更新依赖相同签名；从旧的默认 debug 签名包切到专用签名仍需卸载一次，之后 debug / release 可互相覆盖。
+- 安装更新需要系统「安装未知应用」授权，系统安装器仍会要求确认；App 不做静默安装。
 - 多用户、平行空间、分身应用需要各自安装并授权。
 - 没有适配 Android 桌面模式、折叠屏展开态的特殊导航栏形态。
 - 本项目的 Release 附件名为固定名称 `Honor_Tooles_in_One.apk`，升级时同名覆盖，README 的 `releases/latest/download` 直链不需要随版本修改。
@@ -304,7 +339,8 @@ app/src/main/java/
 ## 版本与发布
 
 - 版本号单一源头：`app/build.gradle.kts` 的 `versionName`（对外）与 `versionCode`（升级序号）。
-- 当前版本：**v1.4**（`versionCode = 5`）。
+- 当前版本：**v1.5**（`versionCode = 6`）。
+- v1.5 新增主页「检查更新」：GitHub Releases 检查、下载 APK、FileProvider + 系统安装器，并提供「在浏览器中打开」兜底；Android Studio debug 构建在存在 `keystore.properties` 时复用专用 release 签名。
 - v1.4 新增透明占位小组件；熄屏时间长档位从「永不」改为 30 分钟（Android 17 / MagicOS 11 的系统设置已移除「永不」，非列表值会被重置成 30 秒）。
 - v1.1 修复了 v1.0 Release 包启动闪退：AGP 9 默认的类重打包与 Kotlin 集合类冲突，`app/src/main/keepRules/rules.keep` 已用 `-dontrepackage` 关闭该优化。
 - Release tag 必须与 `versionName` 的 `vX.Y` 一致；每次发版 `versionCode` 必须递增，否则无法覆盖安装。
@@ -350,7 +386,8 @@ app/src/main/java/
 - **2×2 home screen widget**: four cells, one per feature, with live state.
 - **Transparent spacer widget**: starts at 1×1, resizes in both directions, nearly transparent with a very faint dual-tone border; tapping does nothing. Useful for reserving empty home screen space or pushing new apps to later pages.
 - **Unified setup page**: manage Shizuku, ADB, Root and the "Modify system settings" special access in one place.
-- **No always-on background service, no network permission, no analytics, no ads**; dark mode and edge-to-edge UI.
+- **Update check**: the "Check for updates" button at the bottom of the home screen queries GitHub Releases, downloads a newer APK and opens the system installer; if the GitHub API is unreachable, the "Open in browser" button next to it opens the stable download link directly. No background polling.
+- **No always-on background service, no analytics, no ads**; network is used only for a manual update check. Dark mode and edge-to-edge UI.
 - Every write is verified by reading the setting back; failures are reported instead of silently pretending success.
 
 ## Quick Start
@@ -362,7 +399,9 @@ app/src/main/java/
 2. Open the app and complete Shizuku or ADB authorization in "Setup & help".
 3. Return to the home screen; the four cards show the live system state.
 
-> If you previously installed an Android Studio debug build, uninstall it before installing the Release APK: debug and release signatures differ, so they cannot be installed over each other. Uninstalling clears the adb grant, Shizuku grant and home screen widgets.
+> If you previously installed a debug build without the dedicated signing config, uninstall it before installing the Release APK: debug and release certificates differ, so they cannot be installed over each other. Uninstalling clears the adb grant, Shizuku grant and home screen widgets.
+>
+> When `keystore.properties` exists at the project root (git-ignored), Android Studio debug builds also use the dedicated release keystore, so debug and release APKs can overwrite each other as long as `versionCode` does not decrease.
 >
 > Starting with v1.0, releases use a fixed certificate, so later versions can be installed over earlier ones as long as `versionCode` increases.
 
@@ -384,6 +423,21 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 You can also open the project in Android Studio, wait for Gradle Sync, connect a phone and press Run.
 
+### Local signing (Android Studio uses the dedicated keystore)
+
+Create `keystore.properties` at the project root (git-ignored, never commit it):
+
+```properties
+storeFile=C:/path/to/Honor_Tooles_in_One-release.jks
+storePassword=your-password
+keyAlias=honortoolbox
+keyPassword=your-password
+```
+
+`app/build.gradle.kts` reads this file: when present, both debug and release use the same dedicated keystore; otherwise it falls back to `RELEASE_*` environment variables (CI), and without either, debug uses the system debug key and release is unsigned.
+
+> Switching from an old default-debug-signed build to the dedicated signature still requires one uninstall. After that, debug and release share the same certificate and can overwrite each other (versionCode must not decrease).
+
 Build requirements (read from `app/build.gradle.kts`, the Gradle wrapper and actual builds):
 
 | Item | Version |
@@ -399,9 +453,9 @@ Build requirements (read from `app/build.gradle.kts`, the Gradle wrapper and act
 | core-ktx | 1.19.1 |
 | Shizuku API / Provider | 13.1.5 |
 
-`local.properties` is generated by Android Studio (`sdk.dir`) and is git-ignored. The project needs no API key.
+`local.properties` is generated by Android Studio (`sdk.dir`) and is git-ignored. The project needs no API key. Update checks use the public GitHub API, which is rate-limited to 60 requests/hour without authentication.
 
-> A debug APK uses the local debug keystore and cannot be installed over a release APK, or vice versa. Uninstall one before switching.
+> A debug APK's signature depends on whether `keystore.properties` is present: with it, debug matches release; without it, debug uses the system debug key and cannot be installed over a release APK. Switching between these two states requires an uninstall.
 
 ## Authorization
 
@@ -469,6 +523,7 @@ It reports failure if `su` is unavailable instead of freezing the UI. Wireless d
 - **Wireless debugging switch**: toggles directly; requires Android 11+.
 - **Performance mode switch**: toggles directly; only meaningful on HONOR / HUAWEI.
 - **Setup & help**: manages Shizuku, ADB, Root and "Modify system settings".
+- **Check for updates**: two buttons next to the version — "Check for updates" queries GitHub Releases and downloads a newer APK, while "Open in browser" opens the stable download link directly (useful when the GitHub API is unreachable). The first install requires allowing "install unknown apps".
 
 ### Quick Settings tiles
 
@@ -524,7 +579,9 @@ app/src/main/java/
 │   │   ├── RootShell.kt             # Root fallback
 │   │   ├── UiUtils.kt               # Edge-to-edge and system bar handling
 │   │   ├── TileRefresh.kt           # Refresh all four tiles
-│   │   └── TileNavigation.kt        # Android 14 tile-to-activity launch
+│   │   ├── TileNavigation.kt        # Android 14 tile-to-activity launch
+│   │   ├── UpdateChecker.kt         # GitHub Releases check, download and install
+│   │   └── VersionUtils.kt          # Numeric versionName/tag comparison
 │   ├── features/
 │   │   ├── NavModeManager.kt        # Navigation mode + overlay switching
 │   │   ├── ScreenTimeout.kt         # Screen timeout read/write/format
@@ -580,6 +637,16 @@ app/src/main/java/
 - The root layout explicitly binds a no-op broadcast `PendingIntent` (action `me.jegxiao.honortoolbox.widget.TRANSPARENT_NOOP`) to `TransparentWidgetProvider`; `onReceive` returns immediately. This consumes the tap and also prevents MagicOS from opening the owning app when a widget has no click event.
 - Long-press editing/resizing is handled by the launcher; the widget declares no configuration activity and makes no network requests.
 
+**Update check**
+
+- A manual tap on "Check for updates" (bottom of the home screen) GETs `https://api.github.com/repos/JegXiao/Honor_Tooles_in_One/releases/latest` and reads `tag_name`, `html_url` and `assets[].browser_download_url`.
+- If the API is unreachable, the permanent "Open in browser" button opens the stable APK link directly; the failure dialog also offers "Retry" and "Open in browser".
+- `VersionUtils` compares numeric segments of the tag (without `v`) against `BuildConfig.VERSION_NAME`; raw string comparison is not used.
+- The APK is downloaded to `cacheDir/updates`, its package name and `versionCode` are verified with `PackageManager.getPackageArchiveInfo`, and `FileProvider` (`cache-path`) hands it to the system installer.
+- Without the "install unknown apps" grant, the app opens `ACTION_MANAGE_UNKNOWN_APP_SOURCES` and prompts the user to install after returning.
+- `REQUEST_INSTALL_PACKAGES` is used only to launch the system installer; modern Android does not allow silent installation and the system still asks for confirmation.
+- There is no background polling; the app makes no network request except when the user explicitly checks for updates.
+
 ### Shizuku integration
 
 - Depends on `dev.rikka.shizuku:api:13.1.5` and `provider:13.1.5`; the manifest registers `rikka.shizuku.ShizukuProvider`.
@@ -596,7 +663,8 @@ app/src/main/java/
 
 ## Security Boundaries
 
-- The app **does not request the `INTERNET` permission**; there is no networking, analytics, advertising or upload code.
+- The app accesses the GitHub Releases API **only when the user taps "Check for updates"**; downloaded APKs are written only to `cacheDir/updates`, installation requires the user to allow "install unknown apps", and the system installer still asks for confirmation. There is no other networking, analytics, advertising or upload code.
+- The app requests `INTERNET` and `REQUEST_INSTALL_PACKAGES`: the former is only for update checks, the latter only to launch the system installer. There is no background polling or silent installation.
 - It does require powerful system permissions (Shizuku shell / `WRITE_SECURE_SETTINGS` / `WRITE_SETTINGS`). Only install it on your own device and understand these permissions before granting them.
 - Turning off wireless debugging immediately disconnects any established wireless ADB connection. Avoid accidental taps while debugging remotely.
 - Switching the navigation mode makes SystemUI reload briefly; this is expected.
@@ -611,6 +679,9 @@ app/src/main/java/
 - Screen timeout, wireless debugging and performance mode depend on the vendor keeping the corresponding system settings. If missing, the app reports unsupported or failure.
 - Android 17 / MagicOS 11 supports at most 30 minutes; a true "never" can no longer be set through system settings.
 - Shizuku's "App management" list may not show this app on some versions/ROMs; use the app's "Setup & help" status instead. It does not affect existing authorization or functionality.
+- Update checks use the public GitHub API, which is limited to 60 requests/hour without authentication; failures show the HTTP status or a network error and offer "Open in browser" as a fallback instead of failing silently.
+- Self-update depends on matching signatures; switching from an old default-debug-signed build to the dedicated signature still requires one uninstall. Afterwards debug and release can overwrite each other.
+- Installing an update requires the system "install unknown apps" grant, and the system installer still asks for confirmation; the app never installs silently.
 - Multi-user, Parallel Space and app cloning require separate installs and grants.
 - Android desktop mode and special navigation bar layouts on unfolded foldables are not adapted.
 - The release asset uses the fixed name `Honor_Tooles_in_One.apk`, so upgrades overwrite it by name and the README `releases/latest/download` link never needs updating.
@@ -618,7 +689,8 @@ app/src/main/java/
 ## Version and Releases
 
 - Single version source: `versionName` (public) and `versionCode` (upgrade counter) in `app/build.gradle.kts`.
-- Current version: **v1.4** (`versionCode = 5`).
+- Current version: **v1.5** (`versionCode = 6`).
+- v1.5 adds the "Check for updates" flow: GitHub Releases check, APK download, FileProvider + system installer, plus an "Open in browser" fallback; Android Studio debug builds reuse the dedicated release keystore when `keystore.properties` is present.
 - v1.4 adds the transparent spacer widget and changes the long screen-timeout option from "never" to 30 minutes (Android 17 / MagicOS 11 Settings removed "never" and resets non-listed values to 30 seconds).
 - v1.1 fixes a startup crash in the v1.0 release build: AGP 9's default class repackaging conflicted with Kotlin collection classes. `app/src/main/keepRules/rules.keep` now disables that optimization with `-dontrepackage`.
 - A release tag must match `versionName` as `vX.Y`; `versionCode` must increase every release, otherwise the APK cannot be installed over the previous one.
